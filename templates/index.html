@@ -20,12 +20,19 @@
 
     <section class="controls" aria-label="Report controls">
       <div class="control-grid">
-        <label class="field field-wide">
-          <span>Pipelines</span>
-          <select id="pipeline" multiple size="8"></select>
-          <p class="field-note">Hold Ctrl (Windows) or Cmd (Mac) to select multiple. With multiple selected, only latest run options are available.</p>
-          <a id="pipeline-link" class="inline-link" href="#" target="_blank" rel="noreferrer">Open selected pipeline in Jenkins</a>
-        </label>
+        <div class="field field-wide">
+          <div class="picker-head">
+            <span class="field-title">Pipelines <b id="pipeline-count" class="count">0 selected</b></span>
+            <div class="picker-tools">
+              <input id="pipeline-search" type="search" placeholder="Search pipelines" aria-label="Search pipelines">
+              <button id="select-all" type="button" class="ghost small">Select all</button>
+              <button id="clear-all" type="button" class="ghost small">Clear</button>
+            </div>
+          </div>
+          <div id="pipeline" class="picker" role="group" aria-label="Pipelines"></div>
+          <p class="field-note">Tick one or more pipelines. With several selected, a specific build number is unavailable.</p>
+          <a id="pipeline-link" class="inline-link" href="#" target="_blank" rel="noreferrer" hidden>Open selected pipeline in Jenkins</a>
+        </div>
 
         <label class="field">
           <span>Run</span>

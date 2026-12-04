@@ -219,7 +219,7 @@ def api_download():
 
 
 def main() -> None:
-    host = os.environ.get("PPS_WEB_HOST", "127.0.0.1")
+    host = os.environ.get("PPS_WEB_HOST", "0.0.0.0")
     port = int(os.environ.get("PPS_WEB_PORT", "5050"))
     debug = os.environ.get("PPS_WEB_DEBUG", "").lower() in {"1", "true", "yes"}
     log.info("Starting web UI on http://%s:%s", host, port)

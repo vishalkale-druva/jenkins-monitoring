@@ -16,8 +16,35 @@ const jenkinsBaseEl = document.getElementById("jenkins-base");
 let pipelineCatalog = [];
 let lastReportData = null;
 
+const pipelineSearch = document.getElementById("pipeline-search");
+const pipelineCount = document.getElementById("pipeline-count");
+const selectAllButton = document.getElementById("select-all");
+const clearAllButton = document.getElementById("clear-all");
+
+function pipelineBoxes() {
+  return Array.from(pipelineSelect.querySelectorAll("input[type=checkbox]"));
+}
+
 function selectedPipelines() {
-  return Array.from(pipelineSelect.selectedOptions).map((option) => option.value);
+  return pipelineBoxes().filter((box) => box.checked).map((box) => box.value);
+}
+
+function updateCount() {
+  const n = selectedPipelines().length;
+  pipelineCount.textContent = `${n} selected`;
+}
+
+function applyPipelineFilter() {
+  const text = pipelineSearch.value.trim().toLowerCase();
+  pipelineSelect.querySelectorAll(".pick").forEach((row) => {
+    row.hidden = Boolean(text) && !row.dataset.text.includes(text);
+  });
+}
+
+function onSelectionChange() {
+  updateCount();
+  updatePipelineLink();
+  syncRunOptions();
 }
 
 function syncRunOptions() {
@@ -78,16 +105,20 @@ async function loadPipelines() {
   pipelineCatalog = data.pipelines || [];
   pipelineSelect.innerHTML = "";
   for (const item of pipelineCatalog) {
-    const option = document.createElement("option");
-    option.value = item.name;
-    option.textContent = item.label;
-    pipelineSelect.appendChild(option);
+    const row = document.createElement("label");
+    row.className = "pick";
+    row.dataset.text = `${item.label} ${item.name}`.toLowerCase();
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = item.name;
+    const text = document.createElement("span");
+    text.textContent = item.label;
+    row.append(box, text);
+    pipelineSelect.appendChild(row);
   }
-  if (pipelineCatalog.length) {
-    pipelineSelect.options[0].selected = true;
-  }
-  updatePipelineLink();
-  syncRunOptions();
+  const first = pipelineBoxes()[0];
+  if (first) first.checked = true;
+  onSelectionChange();
   if (!pipelineCatalog.length) {
     setStatus("No pipelines found in pipelines.txt.", true);
   }
@@ -110,11 +141,10 @@ function payload(all) {
 }
 
 function selectAllPipelines() {
-  Array.from(pipelineSelect.options).forEach((option) => {
-    option.selected = true;
+  pipelineBoxes().forEach((box) => {
+    box.checked = true;
   });
-  updatePipelineLink();
-  syncRunOptions();
+  onSelectionChange();
 }
 
 function renderStages(stages) {
@@ -434,9 +464,20 @@ async function fetchReport(all) {
 }
 
 runSelect.addEventListener("change", syncRunOptions);
-pipelineSelect.addEventListener("change", () => {
-  updatePipelineLink();
-  syncRunOptions();
+pipelineSelect.addEventListener("change", onSelectionChange);
+pipelineSearch.addEventListener("input", applyPipelineFilter);
+selectAllButton.addEventListener("click", () => {
+  // Select only what the search currently shows.
+  pipelineSelect.querySelectorAll(".pick:not([hidden]) input").forEach((box) => {
+    box.checked = true;
+  });
+  onSelectionChange();
+});
+clearAllButton.addEventListener("click", () => {
+  pipelineBoxes().forEach((box) => {
+    box.checked = false;
+  });
+  onSelectionChange();
 });
 
 fetchOneButton.addEventListener("click", () => fetchReport(false));
