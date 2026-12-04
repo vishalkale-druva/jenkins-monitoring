@@ -183,35 +183,6 @@ function renderParams(parameters) {
     .join("")}</ul>`;
 }
 
-function renderConfigFile(configFile) {
-  if (!configFile) {
-    return `<p class="muted">No CONFIG_FILE_ID on this run.</p>`;
-  }
-  const links = [];
-  if (configFile.url) {
-    links.push(`<a href="${escapeHtml(configFile.url)}" target="_blank" rel="noreferrer">Open in Jenkins</a>`);
-  }
-  if (configFile.editUrl) {
-    links.push(`<a href="${escapeHtml(configFile.editUrl)}" target="_blank" rel="noreferrer">Edit in Jenkins</a>`);
-  }
-  const meta = [
-    configFile.id ? `ID ${escapeHtml(configFile.id)}` : "",
-    configFile.name ? escapeHtml(configFile.name) : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  if (configFile.error && !configFile.content) {
-    return `<p class="muted">${meta}</p>
-      <p class="error">${escapeHtml(configFile.error)}</p>
-      <p>${links.join(" · ")}</p>`;
-  }
-
-  return `<p class="muted">${meta}${links.length ? ` · ${links.join(" · ")}` : ""}</p>
-    <pre class="config-box">${escapeHtml(configFile.content || "")}</pre>
-    ${configFile.error ? `<p class="muted">${escapeHtml(configFile.error)}</p>` : ""}`;
-}
-
 function renderTests(reportId, cases) {
   if (!cases?.length) return `<p class="muted">No test cases in the Jenkins report.</p>`;
   const options = ["ALL", "FAILED", "PASSED", "SKIPPED", "REGRESSION"]
@@ -335,10 +306,6 @@ function renderReport(report, requestedRun, index) {
       <div class="section">
         <h3>Parameters</h3>
         ${renderParams(report.parameters || [])}
-      </div>
-      <div class="section">
-        <h3>Config file</h3>
-        ${renderConfigFile(report.configFile)}
       </div>
       <div class="section">
         <h3>Stages</h3>
