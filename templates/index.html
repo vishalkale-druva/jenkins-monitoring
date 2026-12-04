@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPS Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <p class="brand">PPS Monitoring</p>
+      <h1>Pipeline run details</h1>
+      <p class="lede">Pick a Jenkins pipeline, choose a run, and inspect stages and every test result.</p>
+      <p class="meta">Server <span id="jenkins-base">{{ jenkins_base }}</span> · Pipelines from <code>{{ pipelines_file }}</code></p>
+    </header>
+
+    <section class="controls" aria-label="Report controls">
+      <div class="control-grid">
+        <label class="field field-wide">
+          <span>Pipelines</span>
+          <select id="pipeline" multiple size="8"></select>
+          <p class="field-note">Hold Ctrl (Windows) or Cmd (Mac) to select multiple. With multiple selected, only latest run options are available.</p>
+          <a id="pipeline-link" class="inline-link" href="#" target="_blank" rel="noreferrer">Open selected pipeline in Jenkins</a>
+        </label>
+
+        <label class="field">
+          <span>Run</span>
+          <select id="run">
+            <option value="completed" selected>Latest completed</option>
+            <option value="latest">Latest (including in progress)</option>
+            <option value="build" id="run-build-option">Specific build number</option>
+          </select>
+        </label>
+
+        <label class="field" id="build-field" hidden>
+          <span>Build number</span>
+          <input id="build" type="number" min="1" step="1" placeholder="e.g. 167">
+        </label>
+
+        <label class="field">
+          <span>Jenkins user</span>
+          <input id="user" type="text" autocomplete="username" placeholder="{% if has_env_user %}using JENKINS_USER{% else %}username{% endif %}">
+        </label>
+
+        <label class="field">
+          <span>API token</span>
+          <input id="token" type="password" autocomplete="current-password" placeholder="{% if has_env_token %}using JENKINS_API_TOKEN{% else %}API token{% endif %}">
+        </label>
+      </div>
+
+      <div class="actions">
+        <label class="check" title="Leave unchecked for normal HTTPS certificate checks. Only enable if Jenkins uses a private/self-signed certificate and requests fail with a certificate error.">
+          <input id="insecure" type="checkbox">
+          <span>Skip TLS verify</span>
+        </label>
+        <p class="hint">TLS verify checks that Jenkins’ HTTPS certificate is trusted. Skip it only for private/self-signed certs.</p>
+        <button id="fetch-one" type="button">Get details</button>
+        <button id="fetch-all" type="button" class="ghost">Select all &amp; get details</button>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <div id="results" class="results"></div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
